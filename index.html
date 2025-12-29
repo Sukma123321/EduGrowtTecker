@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Tracker 📈 - Pencegahan Stunting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+        --primary: #4A90E2;           /* Warna dasar utama */
+        --primary-light: #D0E6FA;     /* Versi terang dari primary */
+        --primary-dark: #2C6FB3;      /* Versi gelap dari primary */
+        --secondary: #50E3C2;         /* Warna aksen yang sejuk dan kontras */
+        --text: #1F1F1F;              /* Warna teks utama */
+        --text-light: #6E6E6E;        /* Warna teks sekunder */
+  
+        --background: #F5FAFF;        /* Warna latar belakang yang soft */
+        --white: #FFFFFF;             /* Warna putih */
+
+        --success: #34A853;           /* Hijau sukses */
+        --warning: #F5A623;           /* Orange peringatan */
+        --error: #D93025;             /* Merah kesalahan */
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f9fc;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d81159;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: #d90429;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #00b4d8;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-warning:hover {
+            background-color: #f3722c;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon {
+            padding: 8px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 15px;
+        }
+
+        .modal.show {
+            opacity: 1;
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: color 0.3s;
+            background: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            color: var(--dark);
+            background-color: var(--light-gray);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background-color: var(--light);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            background-color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid var(--light-gray);
+            flex-wrap: wrap;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .children-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .child-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            width: 100%;
+        }
+
+        .child-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .child-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .child-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .child-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            color: var(--primary-dark);
+        }
+
+        .child-info p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .child-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--light-gray);
+        }
+
+        .stat {
+            text-align: center;
+            padding: 6px;
+            border-radius: 6px;
+            background-color: var(--light);
+            transition: all 0.3s;
+        }
+
+        .stat:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .child-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-normal {
+            background-color: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+
+        .status-warning {
+            background-color: rgba(248, 150, 30, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(248, 150, 30, 0.3);
+        }
+
+        .status-danger {
+            background-color: rgba(249, 65, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(249, 65, 68, 0.3);
+        }
+
+        .child-actions {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .child-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border: 1px solid var(--light-gray);
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.8rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .child-action-btn:hover {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .child-action-btn.delete:hover {
+            background-color: rgba(249, 65, 68, 0.1);
+            color: var(--danger);
+            border-color: rgba(249, 65, 68, 0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard {
+                grid-template-columns: 280px 1fr;
+            }
+        }
+
+        .sidebar {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            border: 1px solid var(--light-gray);
+            order: -1;
+        }
+
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .child-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .child-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .child-list::-webkit-scrollbar-track {
+            background: var(--light);
+            border-radius: 3px;
+        }
+
+        .child-list::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+
+        .child-list-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--light);
+            border: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        .child-list-item:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+            border-color: var(--primary-light);
+        }
+
+        .child-list-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+
+        .child-list-item .delete-child-btn {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: all 0.3s;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .child-list-item:hover .delete-child-btn {
+            opacity: 1;
+            background-color: rgba(249, 65, 68, 0.1);
+        }
+
+        .child-list-item .delete-child-btn:hover {
+            background-color: rgba(249, 65, 68, 0.2);
+        }
+
+        .main-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+        }
+
+        .child-profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-light);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .profile-info h2 {
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            font-size: 1.3rem;
+        }
+
+        .profile-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--gray);
+            flex-wrap: wrap;
+            row-gap: 4px;
+        }
+
+        .profile-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .profile-actions .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .nutrition-status {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+        }
+
+        .nutrition-status h3 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nutrition-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .nutrition-card {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 12px;
+            border-left: 4px solid var(--success);
+        }
+
+        .nutrition-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .nutrition-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .nutrition-card h4 {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .nutrition-card p {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nutrition-card .status-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .status-good {
+            color: var(--success);
+        }
+
+        .status-warning {
+            color: var(--warning);
+        }
+
+        .status-danger {
+            color: var(--danger);
+        }
+
+        .risk-meter {
+            margin-top: 12px;
+        }
+
+        .risk-meter h4 {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .meter-container {
+            height: 8px;
+            background-color: var(--light-gray);
+            border-radius: 4px;
+            margin-bottom: 4px;
+            overflow: hidden;
+        }
+
+        .meter-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--danger));
+            width: 15%;
+        }
+
+        .risk-value {
+            font-weight: 600;
+            color: var(--success);
+            font-size: 0.9rem;
+        }
+
+        .risk-value.medium {
+            color: var(--warning);
+        }
+
+        .risk-value.high {
+            color: var(--danger);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .chart-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 12px;
+            color: var(--primary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            font-size: 0.85rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .data-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            font-size: 0.8rem;
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: var(--light);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .ai-analysis {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid var(--primary);
+            border: 1px solid var(--light-gray);
+        }
+
+        .ai-analysis h3 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .ai-analysis h3 i {
+            color: var(--secondary);
+        }
+
+        .ai-analysis p {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .ai-recommendations {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--light-gray);
+        }
+
+        .ai-recommendations h4 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ai-recommendations ul {
+            list-style-position: inside;
+            margin-left: 4px;
+            font-size: 0.9rem;
+        }
+
+        .ai-recommendations li {
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.65rem;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .notifications-container {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .notification {
+            background-color: white;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.15);
+            width: 280px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transform: translateX(120%);
+            animation: slideIn 0.4s forwards;
+            position: relative;
+            border-left: 4px solid var(--primary);
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification-icon {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .notification.success .notification-icon {
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            color: var(--danger);
+        }
+
+        .notification.warning .notification-icon {
+            color: var(--warning);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .notification-message {
+            font-size: 0.85rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .notification-close {
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 0.85rem;
+            transition: color 0.3s;
+            padding: 4px;
+        }
+
+        .notification-close:hover {
+            color: var(--dark);
+        }
+
+        .notification-timer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background-color: var(--primary);
+            animation: timer 5s linear forwards;
+            border-bottom-left-radius: 10px;
+        }
+
+        .notification.success .notification-timer {
+            background-color: var(--success);
+        }
+
+        .notification.error .notification-timer {
+            background-color: var(--danger);
+        }
+
+        .notification.warning .notification-timer {
+            background-color: var(--warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--light-gray);
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .empty-state p {
+            max-width: 350px;
+            margin: 0 auto 15px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 100px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 4px;
+            padding: 4px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.7rem;
+        }
+
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -4px;
+            border-width: 4px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .children-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-meta {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .profile-actions {
+                margin-top: 10px;
+                gap: 8px;
+            }
+
+            .profile-actions .btn {
+                min-width: 100%;
+            }
+
+            .nutrition-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 10px;
+            }
+
+            .modal-content {
+                padding: 15px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+
+            .notification {
+                width: 250px;
+            }
+
+            .data-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .child-card {
+                padding: 12px;
+            }
+
+            .child-avatar {
+                width: 48px;
+                height: 48px;
+            }
+
+            .child-info h3 {
+                font-size: 1rem;
+            }
+
+            .child-info p {
+                font-size: 0.8rem;
+            }
+
+            .stat-value {
+                font-size: 0.9rem;
+            }
+
+            .stat-label {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Growth Tracker</h1>
+            <p>Pantau pertumbuhan anak dan cegah stunting dengan teknologi AI</p>
+        </header>
+
+        <div id="main-view">
+            <div class="actions">
+                <button id="add-child-btn" class="btn"><i class="fas fa-plus"></i> Tambah Data Anak</button>
+            </div>
+
+            <div id="children-container">
+                <div class="children-grid" id="children-grid">
+                    <!-- Child cards will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="child-dashboard" style="display: none;">
+            <div class="dashboard">
+                <div class="sidebar">
+                    <h3><i class="fas fa-child"></i> Daftar Anak</h3>
+                    <ul class="child-list" id="child-list">
+                        <!-- Child list will be inserted here -->
+                    </ul>
+                    <button id="back-to-main" class="btn btn-outline" style="margin-top: 15px; width: 100%;">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Beranda
+                    </button>
+                </div>
+
+                <div class="main-content">
+                    <div class="child-profile-header">
+                        <img src="" alt="Foto Anak" class="profile-avatar" id="profile-avatar">
+                        <div class="profile-info">
+                            <h2 id="profile-name">Nama Anak</h2>
+                            <div class="profile-meta">
+                                <span><i class="fas fa-calendar-alt"></i> <span id="profile-age">Usia: 12 bulan</span></span>
+                                <span><i class="fas fa-venus-mars"></i> <span id="profile-gender">Jenis Kelamin: Laki-laki</span></span>
+                                <span><i class="fas fa-clock"></i> <span id="profile-last-update">Terakhir diupdate: 12 Jun 2023</span></span>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button id="add-record-btn" class="btn"><i class="fas fa-plus"></i> Tambah Data</button>
+                            <button id="export-pdf-btn" class="btn btn-success"><i class="fas fa-file-pdf"></i> Ekspor PDF</button>
+                            <button id="delete-profile-btn" class="btn btn-danger"><i class="fas fa-trash"></i> Hapus Profil</button>
+                        </div>
+                    </div>
+
+                    <!-- Nutrition Status Section -->
+                    <div class="nutrition-status">
+                        <h3><i class="fas fa-heartbeat"></i> Status Gizi</h3>
+                        <div class="nutrition-summary" id="nutrition-summary">
+                            <!-- Will be updated dynamically -->
+                        </div>
+                        
+                        <div class="risk-meter">
+                            <h4>Risiko Stunting</h4>
+                            <div class="meter-container">
+                                <div class="meter-bar" id="risk-meter-bar" style="width: 15%"></div>
+                            </div>
+                            <p>Risiko: <span class="risk-value" id="risk-value-text">Rendah (15%)</span></p>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-weight"></i> Perkembangan Berat Badan vs Standar WHO</h3>
+                            <div class="chart-container">
+                                <canvas id="weight-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-ruler-vertical"></i> Perkembangan Tinggi Badan vs Standar WHO</h3>
+                            <div class="chart-container">
+                                <canvas id="height-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3><i class="fas fa-history"></i> Riwayat Pengukuran</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Usia (bulan)</th>
+                                <th>Berat (kg)</th>
+                                <th>Tinggi (cm)</th>
+                                <th>Pola Makan</th>
+                                <th>Pola Tidur</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="measurement-table">
+                            <!-- Measurement data will be inserted here -->
+                        </tbody>
+                    </table>
+
+                    <div class="ai-analysis">
+                        <h3><i class="fas fa-robot"></i> Analisis AI</h3>
+                        <div id="ai-analysis-content">
+                            <p>Klik tombol "Analisis" untuk mendapatkan analisis pertumbuhan anak berdasarkan data yang tersedia menggunakan teknologi deep learning dibantu AI.</p>
+                            <button id="analyze-btn" class="btn"><i class="fas fa-magic"></i> Analisis Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Child Modal -->
+    <div id="add-child-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-baby"></i> Tambah Data Anak</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="add-child-form">
+                <div class="form-group">
+                    <label for="child-name">Nama Anak</label>
+                    <input type="text" id="child-name" required placeholder="Masukkan nama lengkap anak">
+                </div>
+                <div class="form-group">
+                    <label for="child-age">Usia (bulan)</label>
+                    <input type="number" id="child-age" min="0" max="60" required placeholder="Usia dalam bulan (0-60)">
+                </div>
+                <div class="form-group">
+                    <label for="child-gender">Jenis Kelamin</label>
+                    <select id="child-gender" required>
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="child-weight">Berat Badan (kg)</label>
+                    <input type="number" id="child-weight" step="0.1" min="2" max="30" required placeholder="Contoh: 7.5">
+                </div>
+                <div class="form-group">
+                    <label for="child-height">Tinggi Badan (cm)</label>
+                    <input type="number" id="child-height" min="45" max="120" required placeholder="Contoh: 65">
+                </div>
+                <div class="form-group">
+                    <label for="child-sleep">Pola Tidur (jam/hari)</label>
+                    <input type="number" id="child-sleep" min="0" max="24" placeholder="Contoh: 12">
+                </div>
+                <div class="form-group">
+                    <label for="child-meals">Pola Makan (kali/hari)</label>
+                    <select id="child-meals">
+                        <option value="">Pilih Frekuensi Makan</option>
+                        <option value="1">1 kali</option>
+                        <option value="2">2 kali</option>
+                        <option value="3">3 kali</option>
+                        <option value="4">4 kali</option>
+                        <option value="5">5 kali</option>
+                        <option value="6">6 kali</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="child-immunization">Status Imunisasi</label>
+                    <select id="child-immunization">
+                        <option value="">Pilih Status</option>
+                        <option value="Lengkap">Lengkap</option>
+                        <option value="Tidak Lengkap">Tidak Lengkap</option>
+                        <option value="Tidak Lengkap">Tidak Pernah</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="child-photo">Foto Anak (opsional)</label>
+                    <input type="file" id="child-photo" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-btn">Batal</button>
+                    <button type="submit" class="btn">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Measurement Modal -->
+    <div id="add-measurement-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Tambah Data Pengukuran</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="add-measurement-form">
+                <input type="hidden" id="measurement-child-id">
+                <div class="form-group">
+                    <label for="measurement-date">Tanggal Pengukuran</label>
+                    <input type="date" id="measurement-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="measurement-age">Usia Anak (bulan)</label>
+                    <input type="number" id="measurement-age" min="0" max="60" required placeholder="Usia dalam bulan (0-60)">
+                </div>
+                <div class="form-group">
+                    <label for="measurement-weight">Berat Badan (kg)</label>
+                    <input type="number" id="measurement-weight" step="0.1" min="2" max="30" required placeholder="Contoh: 8.2">
+                </div>
+                <div class="form-group">
+                    <label for="measurement-height">Tinggi Badan (cm)</label>
+                    <input type="number" id="measurement-height" min="45" max="120" required placeholder="Contoh: 72">
+                </div>
+                <div class="form-group">
+                    <label for="measurement-sleep">Pola Tidur (jam/hari)</label>
+                    <input type="number" id="measurement-sleep" min="0" max="24" placeholder="Contoh: 11">
+                </div>
+                <div class="form-group">
+                    <label for="measurement-meals">Pola Makan (kali/hari)</label>
+                    <select id="measurement-meals">
+                        <option value="">Pilih Frekuensi Makan</option>
+                        <option value="1">1 kali</option>
+                        <option value="2">2 kali</option>
+                        <option value="3">3 kali</option>
+                        <option value="4">4 kali</option>
+                        <option value="5">5 kali</option>
+                        <option value="6">6 kali</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="measurement-immunization">Status Imunisasi</label>
+                    <select id="measurement-immunization">
+                        <option value="">Pilih Status</option>
+                        <option value="Lengkap">Lengkap</option>
+                        <option value="Tidak Lengkap">Tidak Lengkap</option>
+                        <option value="Tidak Lengkap">Tidak Pernah</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-btn">Batal</button>
+                    <button type="submit" class="btn">Simpan Pengukuran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Child Confirmation Modal -->
+    <div id="delete-child-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Konfirmasi Hapus</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div style="padding: 15px;">
+                <p style="margin-bottom: 10px;">Apakah Anda yakin ingin menghapus profil anak ini?</p>
+                <p style="font-weight: 500; color: var(--danger); font-size: 0.9rem;">Semua data pengukuran yang terkait juga akan dihapus permanen.</p>
+                <input type="hidden" id="delete-child-id">
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary close-btn">Batal</button>
+                    <button type="button" id="confirm-delete-btn" class="btn btn-danger"><i class="fas fa-trash"></i> Hapus Permanen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div class="notifications-container" id="notifications-container">
+        <!-- Notifications will be added here -->
+    </div>
+
+    <script>
+        // API Key Gemini AI
+        const GEMINI_API_KEY = "AIzaSyBGXywnksPv6PgcQVPHJaMvhXJiMi5jqjo"; // Replace with your actual API key
+        const GEMINI_MODEL = "gemini-2.5-flash";
+        
+        // Database setup
+        let db;
+        const DB_NAME = 'GrowthTrackerDB';
+        const DB_VERSION = 1;
+        const CHILD_STORE = 'children';
+        const MEASUREMENT_STORE = 'measurements';
+
+        // Open or create the database
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            
+            // Create children store if it doesn't exist
+            if (!db.objectStoreNames.contains(CHILD_STORE)) {
+                const childStore = db.createObjectStore(CHILD_STORE, { keyPath: 'id', autoIncrement: true });
+                childStore.createIndex('name', 'name', { unique: false });
+            }
+            
+            // Create measurements store if it doesn't exist
+            if (!db.objectStoreNames.contains(MEASUREMENT_STORE)) {
+                const measurementStore = db.createObjectStore(MEASUREMENT_STORE, { keyPath: 'id', autoIncrement: true });
+                measurementStore.createIndex('childId', 'childId', { unique: false });
+                measurementStore.createIndex('date', 'date', { unique: false });
+            }
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            console.log('Database opened successfully');
+            
+            // Load children data
+            loadChildren();
+            
+            // Check for notifications
+            checkForNotifications();
+        };
+
+        request.onerror = function(event) {
+            console.error('Database error:', event.target.error);
+            showNotification('Error', 'Gagal memuat database', 'error');
+        };
+
+        // DOM elements
+        const mainView = document.getElementById('main-view');
+        const childDashboard = document.getElementById('child-dashboard');
+        const childrenGrid = document.getElementById('children-grid');
+        const childList = document.getElementById('child-list');
+        const backToMainBtn = document.getElementById('back-to-main');
+        const addChildBtn = document.getElementById('add-child-btn');
+        const addChildModal = document.getElementById('add-child-modal');
+        const addChildForm = document.getElementById('add-child-form');
+        const addMeasurementModal = document.getElementById('add-measurement-modal');
+        const addMeasurementForm = document.getElementById('add-measurement-form');
+        const addRecordBtn = document.getElementById('add-record-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const aiAnalysisContent = document.getElementById('ai-analysis-content');
+        const profileName = document.getElementById('profile-name');
+        const profileAge = document.getElementById('profile-age');
+        const profileGender = document.getElementById('profile-gender');
+        const profileLastUpdate = document.getElementById('profile-last-update');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const measurementTable = document.getElementById('measurement-table');
+        const notificationsContainer = document.getElementById('notifications-container');
+        const deleteChildModal = document.getElementById('delete-child-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const deleteChildIdInput = document.getElementById('delete-child-id');
+        const deleteProfileBtn = document.getElementById('delete-profile-btn');
+        const nutritionSummary = document.getElementById('nutrition-summary');
+        const riskMeterBar = document.getElementById('risk-meter-bar');
+        const riskValueText = document.getElementById('risk-value-text');
+
+        // Modal management
+        function showModal(modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal(modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Close buttons
+        document.querySelectorAll('.close-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const modal = this.closest('.modal');
+                hideModal(modal);
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                hideModal(event.target);
+            }
+        });
+
+        // Add child button click
+        addChildBtn.addEventListener('click', function() {
+            showModal(addChildModal);
+        });
+
+        // Back to main view button
+        backToMainBtn.addEventListener('click', function() {
+            mainView.style.display = 'block';
+            childDashboard.style.display = 'none';
+            localStorage.removeItem('activeChildId');
+        });
+
+        // Add record button
+        addRecordBtn.addEventListener('click', function() {
+            showModal(addMeasurementModal);
+            
+            // Set current date as default
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('measurement-date').value = formattedDate;
+            
+            // Get the current child's age and set it as default
+            const activeChildId = localStorage.getItem('activeChildId');
+            if (activeChildId) {
+                const transaction = db.transaction([CHILD_STORE], 'readonly');
+                const store = transaction.objectStore(CHILD_STORE);
+                const request = store.get(Number(activeChildId));
+                
+                request.onsuccess = function(event) {
+                    const child = event.target.result;
+                    if (child) {
+                        document.getElementById('measurement-child-id').value = child.id;
+                        document.getElementById('measurement-age').value = child.age;
+                    }
+                };
+            }
+        });
+
+        // Delete profile button
+        deleteProfileBtn.addEventListener('click', function() {
+            const activeChildId = localStorage.getItem('activeChildId');
+            if (activeChildId) {
+                const transaction = db.transaction([CHILD_STORE], 'readonly');
+                const store = transaction.objectStore(CHILD_STORE);
+                const request = store.get(Number(activeChildId));
+                
+                request.onsuccess = function(event) {
+                    const child = event.target.result;
+                    if (child) {
+                        showDeleteChildModal(child.id, child.name);
+                    }
+                };
+            }
+        });
+
+        // Export to PDF button
+        exportPdfBtn.addEventListener('click', exportToPdf);
+
+        // Analyze button
+        analyzeBtn.addEventListener('click', analyzeChildGrowth);
+
+        // Confirm delete button
+        confirmDeleteBtn.addEventListener('click', deleteChild);
+
+        // Form submissions
+        addChildForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('child-name').value;
+            const age = parseInt(document.getElementById('child-age').value);
+            const gender = document.getElementById('child-gender').value;
+            const weight = parseFloat(document.getElementById('child-weight').value);
+            const height = parseInt(document.getElementById('child-height').value);
+            const sleep = document.getElementById('child-sleep').value ? parseInt(document.getElementById('child-sleep').value) : null;
+            const meals = document.getElementById('child-meals').value ? parseInt(document.getElementById('child-meals').value) : null;
+            const immunization = document.getElementById('child-immunization').value || null;
+            const photoFile = document.getElementById('child-photo').files[0];
+            
+            const child = {
+                name,
+                age,
+                gender,
+                weight,
+                height,
+                sleep,
+                meals,
+                immunization,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            // Handle photo if uploaded
+            if (photoFile) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    child.photo = event.target.result;
+                    saveChild(child);
+                };
+                reader.readAsDataURL(photoFile);
+            } else {
+                saveChild(child);
+            }
+        });
+
+        addMeasurementForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const childId = parseInt(document.getElementById('measurement-child-id').value);
+            const date = document.getElementById('measurement-date').value;
+            const age = parseInt(document.getElementById('measurement-age').value);
+            const weight = parseFloat(document.getElementById('measurement-weight').value);
+            const height = parseInt(document.getElementById('measurement-height').value);
+            const sleep = document.getElementById('measurement-sleep').value ? parseInt(document.getElementById('measurement-sleep').value) : null;
+            const meals = document.getElementById('measurement-meals').value ? parseInt(document.getElementById('measurement-meals').value) : null;
+            const immunization = document.getElementById('measurement-immunization').value || null;
+            
+            const measurement = {
+                childId,
+                date,
+                age,
+                weight,
+                height,
+                sleep,
+                meals,
+                immunization
+            };
+            
+            saveMeasurement(measurement);
+        });
+
+        // Functions
+        function loadChildren() {
+            const transaction = db.transaction([CHILD_STORE], 'readonly');
+            const store = transaction.objectStore(CHILD_STORE);
+            const request = store.getAll();
+            
+            request.onsuccess = function(event) {
+                const children = event.target.result;
+                displayChildren(children);
+                
+                // If there's an active child in localStorage, show their dashboard
+                const activeChildId = localStorage.getItem('activeChildId');
+                if (activeChildId && children.some(child => child.id === Number(activeChildId))) {
+                    showChildDashboard(Number(activeChildId));
+                }
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error loading children:', event.target.error);
+                showNotification('Error', 'Gagal memuat data anak', 'error');
+            };
+        }
+
+        function displayChildren(children) {
+            // Clear existing content
+            childrenGrid.innerHTML = '';
+            childList.innerHTML = '';
+            
+            if (children.length === 0) {
+                childrenGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-baby"></i>
+                        <h3>Tidak Ada Data Anak</h3>
+                        <p>Tambahkan data anak untuk memulai pemantauan pertumbuhan</p>
+                        <button id="add-child-btn-empty" class="btn" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Tambah Anak Pertama
+                        </button>
+                    </div>
+                `;
+                
+                document.getElementById('add-child-btn-empty').addEventListener('click', () => {
+                    showModal(addChildModal);
+                });
+                
+                return;
+            }
+            
+            children.forEach(child => {
+                // Create card for grid view
+                const card = document.createElement('div');
+                card.className = 'child-card';
+                card.dataset.id = child.id;
+                
+                // Determine status based on WHO growth standards
+                const growthStatus = calculateGrowthStatus(child);
+                
+                card.innerHTML = `
+                    <div class="child-status ${growthStatus.class}">${growthStatus.text}</div>
+                    <div class="child-card-header">
+                        <img src="${child.photo || 'https://via.placeholder.com/150?text=No+Photo'}" alt="${child.name}" class="child-avatar">
+                        <div class="child-info">
+                            <h3>${child.name}</h3>
+                            <p>${child.age} bulan • ${child.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</p>
+                        </div>
+                    </div>
+                    <div class="child-stats">
+                        <div class="stat">
+                            <div class="stat-value">${child.weight} kg</div>
+                            <div class="stat-label">Berat</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${child.height} cm</div>
+                            <div class="stat-label">Tinggi</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${child.meals || '-'}</div>
+                            <div class="stat-label">Makan/hari</div>
+                        </div>
+                    </div>
+                    <div class="child-actions">
+                        <button class="child-action-btn delete tooltip" data-id="${child.id}">
+                            <i class="fas fa-trash"></i>
+                            <span class="tooltip-text">Hapus Profil</span>
+                        </button>
+                    </div>
+                `;
+                
+                card.addEventListener('click', function(e) {
+                    // Don't navigate if clicking on delete button
+                    if (!e.target.closest('.child-action-btn')) {
+                        showChildDashboard(child.id);
+                    }
+                });
+                
+                // Add delete button event
+                const deleteBtn = card.querySelector('.child-action-btn.delete');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showDeleteChildModal(child.id, child.name);
+                });
+                
+                childrenGrid.appendChild(card);
+                
+                // Create item for sidebar list
+                const listItem = document.createElement('li');
+                listItem.className = 'child-list-item';
+                listItem.dataset.id = child.id;
+                
+                listItem.innerHTML = `
+                    <span>${child.name}</span>
+                    <button class="delete-child-btn tooltip" data-id="${child.id}">
+                        <i class="fas fa-trash"></i>
+                        <span class="tooltip-text">Hapus Profil</span>
+                    </button>
+                `;
+                
+                listItem.addEventListener('click', function(e) {
+                    // Only navigate to dashboard if not clicking the delete button
+                    if (!e.target.closest('.delete-child-btn')) {
+                        showChildDashboard(child.id);
+                    }
+                });
+                
+                // Add delete button event
+                const listDeleteBtn = listItem.querySelector('.delete-child-btn');
+                listDeleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showDeleteChildModal(child.id, child.name);
+                });
+                
+                childList.appendChild(listItem);
+            });
+        }
+
+        function calculateGrowthStatus(child) {
+            // Simplified WHO growth standard calculations
+            // In a real app, you would use the actual WHO growth standards tables
+            
+            let status = 'normal';
+            let statusClass = 'status-normal';
+            let statusText = 'Normal';
+            let riskPercentage = 15; // Default low risk
+            
+            // Get WHO standard values for this age and gender
+            const whoStandards = getWHOStandards(child.age, child.gender);
+            
+            if (whoStandards) {
+                // Calculate weight-for-age z-score
+                const weightZScore = (child.weight - whoStandards.medianWeight) / whoStandards.weightSD;
+                
+                // Calculate height-for-age z-score
+                const heightZScore = (child.height - whoStandards.medianHeight) / whoStandards.heightSD;
+                
+                // Determine status based on z-scores
+                if (weightZScore < -2 || heightZScore < -2) {
+                    status = 'danger';
+                    statusClass = 'status-danger';
+                    statusText = 'Berisiko';
+                    riskPercentage = 75; // High risk
+                } else if (weightZScore < -1 || heightZScore < -1) {
+                    status = 'warning';
+                    statusClass = 'status-warning';
+                    statusText = 'Perhatian';
+                    riskPercentage = 45; // Medium risk
+                }
+                
+                // Adjust risk based on other factors
+                if (child.meals && child.meals < 3) {
+                    riskPercentage = Math.min(100, riskPercentage + 15);
+                }
+                
+                if (child.sleep && child.sleep < 10) {
+                    riskPercentage = Math.min(100, riskPercentage + 10);
+                }
+                
+                if (child.immunization === 'Tidak Lengkap') {
+                    riskPercentage = Math.min(100, riskPercentage + 20);
+                }
+            }
+            
+            return {
+                status,
+                class: statusClass,
+                text: statusText,
+                riskPercentage
+            };
+        }
+
+        function getWHOStandards(age, gender) {
+            // Simplified WHO growth standards for demo purposes
+            // In a real app, you would use the complete WHO growth standards tables
+            
+            // Standards for boys (0-36 months)
+            const boyStandards = {
+                0: { medianWeight: 3.3, weightSD: 0.5, medianHeight: 49.9, heightSD: 1.8 },
+                1: { medianWeight: 4.5, weightSD: 0.6, medianHeight: 54.7, heightSD: 2.1 },
+                2: { medianWeight: 5.6, weightSD: 0.7, medianHeight: 58.4, heightSD: 2.2 },
+                3: { medianWeight: 6.4, weightSD: 0.7, medianHeight: 61.4, heightSD: 2.3 },
+                6: { medianWeight: 7.9, weightSD: 0.9, medianHeight: 68.2, heightSD: 2.5 },
+                9: { medianWeight: 8.9, weightSD: 1.0, medianHeight: 73.3, heightSD: 2.7 },
+                12: { medianWeight: 9.6, weightSD: 1.1, medianHeight: 77.7, heightSD: 2.8 },
+                18: { medianWeight: 10.2, weightSD: 1.2, medianHeight: 82.4, heightSD: 3.0 },
+                24: { medianWeight: 11.5, weightSD: 1.3, medianHeight: 87.8, heightSD: 3.4 },
+                36: { medianWeight: 14.3, weightSD: 1.6, medianHeight: 96.1, heightSD: 3.8 }
+            };
+            
+            // Standards for girls (0-36 months)
+            const girlStandards = {
+                0: { medianWeight: 3.2, weightSD: 0.5, medianHeight: 49.1, heightSD: 1.8 },
+                1: { medianWeight: 4.2, weightSD: 0.6, medianHeight: 53.7, heightSD: 2.1 },
+                2: { medianWeight: 5.1, weightSD: 0.7, medianHeight: 57.1, heightSD: 2.2 },
+                3: { medianWeight: 5.8, weightSD: 0.7, medianHeight: 60.0, heightSD: 2.3 },
+                6: { medianWeight: 7.3, weightSD: 0.9, medianHeight: 66.6, heightSD: 2.5 },
+                9: { medianWeight: 8.2, weightSD: 1.0, medianHeight: 69.5, heightSD: 2.7 },
+                12: { medianWeight: 8.9, weightSD: 1.1, medianHeight: 70.0, heightSD: 2.8 },
+                18: { medianWeight: 9.8, weightSD: 1.2, medianHeight: 81.0, heightSD: 3.0 },
+                24: { medianWeight: 11.0, weightSD: 1.3, medianHeight: 86.4, heightSD: 3.4 },
+                36: { medianWeight: 13.9, weightSD: 1.6, medianHeight: 95.1, heightSD: 3.8 }
+            };
+            
+            // Find the closest age in the standards
+            const standards = gender === 'L' ? boyStandards : girlStandards;
+            const ages = Object.keys(standards).map(Number).sort((a, b) => a - b);
+            
+            // Find the closest age that's <= the child's age
+            let closestAge = ages[0];
+            for (let i = 1; i < ages.length; i++) {
+                if (ages[i] <= age) {
+                    closestAge = ages[i];
+                } else {
+                    break;
+                }
+            }
+            
+            return standards[closestAge];
+        }
+
+        function showDeleteChildModal(childId, childName) {
+            deleteChildIdInput.value = childId;
+            deleteChildModal.querySelector('p').textContent = `Anda akan menghapus profil ${childName}.`;
+            showModal(deleteChildModal);
+        }
+
+        function deleteChild() {
+            const childId = parseInt(deleteChildIdInput.value);
+            
+            // First delete all measurements for this child
+            const measurementTransaction = db.transaction([MEASUREMENT_STORE], 'readwrite');
+            const measurementStore = measurementTransaction.objectStore(MEASUREMENT_STORE);
+            const measurementIndex = measurementStore.index('childId');
+            const measurementRequest = measurementIndex.getAll(childId);
+            
+            measurementRequest.onsuccess = function(event) {
+                const measurements = event.target.result;
+                
+                // Delete all measurements
+                Promise.all(measurements.map(measurement => {
+                    return new Promise((resolve, reject) => {
+                        const deleteRequest = measurementStore.delete(measurement.id);
+                        deleteRequest.onsuccess = resolve;
+                        deleteRequest.onerror = reject;
+                    });
+                })).then(() => {
+                    // After measurements are deleted, delete the child
+                    const childTransaction = db.transaction([CHILD_STORE], 'readwrite');
+                    const childStore = childTransaction.objectStore(CHILD_STORE);
+                    const childRequest = childStore.delete(childId);
+                    
+                    childRequest.onsuccess = function() {
+                        // Close modal
+                        hideModal(deleteChildModal);
+                        
+                        // Show success notification
+                        showNotification('Profil Dihapus', 'Profil anak dan semua data pengukurannya telah dihapus', 'success');
+                        
+                        // Reload children list
+                        loadChildren();
+                        
+                        // If we were viewing this child's dashboard, go back to main view
+                        const activeChildId = localStorage.getItem('activeChildId');
+                        if (activeChildId && parseInt(activeChildId) === childId) {
+                            mainView.style.display = 'block';
+                            childDashboard.style.display = 'none';
+                            localStorage.removeItem('activeChildId');
+                        }
+                    };
+                    
+                    childRequest.onerror = function(event) {
+                        console.error('Error deleting child:', event.target.error);
+                        showNotification('Error', 'Gagal menghapus profil anak', 'error');
+                    };
+                }).catch(error => {
+                    console.error('Error deleting measurements:', error);
+                    showNotification('Error', 'Gagal menghapus data pengukuran', 'error');
+                });
+            };
+            
+            measurementRequest.onerror = function(event) {
+                console.error('Error getting measurements:', event.target.error);
+                showNotification('Error', 'Gagal memuat data pengukuran', 'error');
+            };
+        }
+
+        function showChildDashboard(childId) {
+            mainView.style.display = 'none';
+            childDashboard.style.display = 'block';
+            
+            // Store active child in localStorage
+            localStorage.setItem('activeChildId', childId);
+            
+            // Highlight active child in sidebar
+            const listItems = document.querySelectorAll('.child-list-item');
+            listItems.forEach(item => {
+                item.classList.remove('active');
+                if (Number(item.dataset.id) === childId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Load child data
+            const transaction = db.transaction([CHILD_STORE], 'readonly');
+            const store = transaction.objectStore(CHILD_STORE);
+            const request = store.get(childId);
+            
+            request.onsuccess = function(event) {
+                const child = event.target.result;
+                if (child) {
+                    // Update profile header
+                    profileName.textContent = child.name;
+                    profileAge.textContent = `Usia: ${child.age} bulan`;
+                    profileGender.textContent = `Jenis Kelamin: ${child.gender === 'L' ? 'Laki-laki' : 'Perempuan'}`;
+                    
+                    const lastUpdate = new Date(child.updatedAt);
+                    profileLastUpdate.textContent = `Terakhir diupdate: ${lastUpdate.toLocaleDateString()}`;
+                    
+                    profileAvatar.src = child.photo || 'https://via.placeholder.com/150?text=No+Photo';
+                    
+                    // Set child ID for measurement form
+                    document.getElementById('measurement-child-id').value = child.id;
+                    
+                    // Load measurements for this child
+                    loadMeasurements(childId);
+                    
+                    // Update nutrition status
+                    updateNutritionStatus(child);
+                }
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error loading child data:', event.target.error);
+                showNotification('Error', 'Gagal memuat data anak', 'error');
+            };
+        }
+
+        function updateNutritionStatus(child) {
+            const growthStatus = calculateGrowthStatus(child);
+            
+            // Update nutrition summary
+            let nutritionHTML = '';
+            
+            if (growthStatus.status === 'normal') {
+                nutritionHTML = `
+                    <div class="nutrition-card">
+                        <h4>Status Gizi</h4>
+                        <p>Anak memiliki status gizi yang baik</p>
+                        <div class="status-value status-good">Baik</div>
+                    </div>
+                    <div class="nutrition-card">
+                        <h4>Rekomendasi</h4>
+                        <p>Pertahankan pola makan sehat</p>
+                    </div>
+                `;
+            } else if (growthStatus.status === 'warning') {
+                nutritionHTML = `
+                    <div class="nutrition-card warning">
+                        <h4>Status Gizi</h4>
+                        <p>Perlu perhatian khusus segera ke dokter</p>
+                        <div class="status-value status-warning">Perhatian</div>
+                    </div>
+                    <div class="nutrition-card warning">
+                        <h4>Rekomendasi</h4>
+                        <p>Tingkatkan asupan gizi dan pantau pertumbuhan</p>
+                    </div>
+                `;
+            } else {
+                nutritionHTML = `
+                    <div class="nutrition-card danger">
+                        <h4>Status Gizi</h4>
+                        <p>Anak berisiko mengalami masalah gizi</p>
+                        <div class="status-value status-danger">Berisiko</div>
+                    </div>
+                    <div class="nutrition-card danger">
+                        <h4>Rekomendasi</h4>
+                        <p>Segera konsultasikan dengan dokter anak</p>
+                    </div>
+                `;
+            }
+            
+            nutritionSummary.innerHTML = nutritionHTML;
+            
+            // Update risk meter
+            riskMeterBar.style.width = `${growthStatus.riskPercentage}%`;
+            
+            // Update risk text
+            let riskText = '';
+            let riskClass = '';
+            
+            if (growthStatus.riskPercentage < 30) {
+                riskText = `Rendah (${growthStatus.riskPercentage}%)`;
+                riskClass = '';
+            } else if (growthStatus.riskPercentage < 60) {
+                riskText = `Sedang (${growthStatus.riskPercentage}%)`;
+                riskClass = 'medium';
+            } else {
+                riskText = `Tinggi (${growthStatus.riskPercentage}%)`;
+                riskClass = 'high';
+            }
+            
+            riskValueText.textContent = riskText;
+            riskValueText.className = `risk-value ${riskClass}`;
+        }
+
+        function loadMeasurements(childId) {
+            const transaction = db.transaction([MEASUREMENT_STORE], 'readonly');
+            const store = transaction.objectStore(MEASUREMENT_STORE);
+            const index = store.index('childId');
+            const request = index.getAll(childId);
+            
+            request.onsuccess = function(event) {
+                const measurements = event.target.result;
+                displayMeasurements(measurements);
+                updateCharts(measurements);
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error loading measurements:', event.target.error);
+                showNotification('Error', 'Gagal memuat data pengukuran', 'error');
+            };
+        }
+
+        function displayMeasurements(measurements) {
+            // Clear existing content
+            measurementTable.innerHTML = '';
+            
+            if (measurements.length === 0) {
+                measurementTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 15px;">
+                            <div class="empty-state" style="padding: 0;">
+                                <i class="fas fa-info-circle"></i>
+                                <p>Belum ada data pengukuran untuk anak ini</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort by date descending
+            measurements.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            measurements.forEach(measurement => {
+                const row = document.createElement('tr');
+                
+                const date = new Date(measurement.date);
+                const formattedDate = date.toLocaleDateString();
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${measurement.age}</td>
+                    <td>${measurement.weight.toFixed(1)}</td>
+                    <td>${measurement.height}</td>
+                    <td>${measurement.meals || '-'}</td>
+                    <td>${measurement.sleep || '-'}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm delete-measurement tooltip" data-id="${measurement.id}">
+                            <i class="fas fa-trash"></i>
+                            <span class="tooltip-text">Hapus Pengukuran</span>
+                        </button>
+                    </td>
+                `;
+                
+                measurementTable.appendChild(row);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-measurement').forEach(button => {
+                button.addEventListener('click', function() {
+                    const measurementId = parseInt(this.dataset.id);
+                    deleteMeasurement(measurementId);
+                });
+            });
+        }
+
+        function updateCharts(measurements) {
+            // Sort by age ascending for charts
+            const sortedMeasurements = [...measurements].sort((a, b) => a.age - b.age);
+            
+            // Prepare data for charts
+            const ages = sortedMeasurements.map(m => m.age);
+            const weights = sortedMeasurements.map(m => m.weight);
+            const heights = sortedMeasurements.map(m => m.height);
+            
+            // Get the child's gender for WHO standards
+            const activeChildId = localStorage.getItem('activeChildId');
+            if (!activeChildId) return;
+            
+            const transaction = db.transaction([CHILD_STORE], 'readonly');
+            const store = transaction.objectStore(CHILD_STORE);
+            const request = store.get(Number(activeChildId));
+            
+            request.onsuccess = function(event) {
+                const child = event.target.result;
+                if (!child) return;
+                
+                // Weight chart
+                const weightCtx = document.getElementById('weight-chart').getContext('2d');
+                
+                if (window.weightChart) {
+                    window.weightChart.destroy();
+                }
+                
+                // Get WHO standard data for this child
+                const whoWeightStandards = [];
+                const minAge = Math.min(...ages);
+                const maxAge = Math.max(...ages);
+                
+                for (let age = minAge; age <= maxAge; age++) {
+                    const standards = getWHOStandards(age, child.gender);
+                    if (standards) {
+                        whoWeightStandards.push({
+                            age,
+                            medianWeight: standards.medianWeight
+                        });
+                    }
+                }
+                
+                window.weightChart = new Chart(weightCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ages,
+                        datasets: [
+                            {
+                                label: 'Standar WHO',
+                                data: whoWeightStandards.map(standard => standard.medianWeight),
+                                borderColor: '#6c757d',
+                                backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                tension: 0.4,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Anak Anda',
+                                data: weights,
+                                borderColor: '#4361ee',
+                                backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.4,
+                                pointBackgroundColor: '#4361ee',
+                                pointRadius: 5,
+                                pointHoverRadius: 7
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Berat Badan (kg)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Usia (bulan)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.parsed.y} kg (usia ${context.label} bulan)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Height chart
+                const heightCtx = document.getElementById('height-chart').getContext('2d');
+                
+                if (window.heightChart) {
+                    window.heightChart.destroy();
+                }
+                
+                // Get WHO standard data for this child
+                const whoHeightStandards = [];
+                
+                for (let age = minAge; age <= maxAge; age++) {
+                    const standards = getWHOStandards(age, child.gender);
+                    if (standards) {
+                        whoHeightStandards.push({
+                            age,
+                            medianHeight: standards.medianHeight
+                        });
+                    }
+                }
+                
+                window.heightChart = new Chart(heightCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ages,
+                        datasets: [
+                            {
+                                label: 'Standar WHO',
+                                data: whoHeightStandards.map(standard => standard.medianHeight),
+                                borderColor: '#6c757d',
+                                backgroundColor: 'rgba(108, 117, 125, 0.1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                tension: 0.4,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Anak Anda',
+                                data: heights,
+                                borderColor: '#4cc9f0',
+                                backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.4,
+                                pointBackgroundColor: '#4cc9f0',
+                                pointRadius: 5,
+                                pointHoverRadius: 7
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Tinggi Badan (cm)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Usia (bulan)',
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.parsed.y} cm (usia ${context.label} bulan)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+        }
+
+        function saveChild(child) {
+            const transaction = db.transaction([CHILD_STORE], 'readwrite');
+            const store = transaction.objectStore(CHILD_STORE);
+            const request = store.add(child);
+            
+            request.onsuccess = function() {
+                // Close modal and refresh list
+                hideModal(addChildModal);
+                addChildForm.reset();
+                loadChildren();
+                
+                // Show success notification
+                showNotification('Data Anak Disimpan', `Data ${child.name} berhasil disimpan`, 'success');
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error saving child:', event.target.error);
+                showNotification('Error', 'Gagal menyimpan data anak', 'error');
+            };
+        }
+
+        function saveMeasurement(measurement) {
+            const transaction = db.transaction([MEASUREMENT_STORE], 'readwrite');
+            const store = transaction.objectStore(MEASUREMENT_STORE);
+            const request = store.add(measurement);
+            
+            request.onsuccess = function() {
+                // Also update child's age in children store
+                updateChildAge(measurement.childId, measurement.age);
+                
+                // Close modal and refresh measurements
+                hideModal(addMeasurementModal);
+                addMeasurementForm.reset();
+                loadMeasurements(measurement.childId);
+                
+                // Show success notification
+                showNotification('Data Disimpan', 'Data pengukuran berhasil disimpan', 'success');
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error saving measurement:', event.target.error);
+                showNotification('Error', 'Gagal menyimpan data pengukuran', 'error');
+            };
+        }
+
+        function updateChildAge(childId, age) {
+            const transaction = db.transaction([CHILD_STORE], 'readwrite');
+            const store = transaction.objectStore(CHILD_STORE);
+            const getRequest = store.get(childId);
+            
+            getRequest.onsuccess = function(event) {
+                const child = event.target.result;
+                if (child) {
+                    child.age = age;
+                    child.updatedAt = new Date().toISOString();
+                    
+                    const updateRequest = store.put(child);
+                    
+                    updateRequest.onsuccess = function() {
+                        // Refresh child data in dashboard
+                        showChildDashboard(childId);
+                    };
+                    
+                    updateRequest.onerror = function(event) {
+                        console.error('Error updating child age:', event.target.error);
+                    };
+                }
+            };
+            
+            getRequest.onerror = function(event) {
+                console.error('Error getting child data:', event.target.error);
+            };
+        }
+
+        function deleteMeasurement(measurementId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus data pengukuran ini?')) {
+                return;
+            }
+            
+            const transaction = db.transaction([MEASUREMENT_STORE], 'readwrite');
+            const store = transaction.objectStore(MEASUREMENT_STORE);
+            const request = store.delete(measurementId);
+            
+            request.onsuccess = function() {
+                // Refresh measurements
+                const activeChildId = localStorage.getItem('activeChildId');
+                if (activeChildId) {
+                    loadMeasurements(Number(activeChildId));
+                }
+                
+                // Show success notification
+                showNotification('Data Dihapus', 'Data pengukuran berhasil dihapus', 'success');
+            };
+            
+            request.onerror = function(event) {
+                console.error('Error deleting measurement:', event.target.error);
+                showNotification('Error', 'Gagal menghapus data pengukuran', 'error');
+            };
+        }
+
+        async function analyzeChildGrowth() {
+            const activeChildId = localStorage.getItem('activeChildId');
+            if (!activeChildId) return;
+            
+            // Show loading state
+            analyzeBtn.innerHTML = '<div class="loading"></div> Menganalisis...';
+            analyzeBtn.disabled = true;
+            
+            try {
+                // Get child data
+                const child = await new Promise((resolve, reject) => {
+                    const transaction = db.transaction([CHILD_STORE], 'readonly');
+                    const store = transaction.objectStore(CHILD_STORE);
+                    const request = store.get(Number(activeChildId));
+                    
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+                
+                if (!child) {
+                    showNotification('Error', 'Data anak tidak ditemukan', 'error');
+                    return;
+                }
+                
+                // Get measurements
+                const measurements = await new Promise((resolve, reject) => {
+                    const transaction = db.transaction([MEASUREMENT_STORE], 'readonly');
+                    const store = transaction.objectStore(MEASUREMENT_STORE);
+                    const index = store.index('childId');
+                    const request = index.getAll(Number(activeChildId));
+                    
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+                
+                // Sort measurements by age
+                const sortedMeasurements = [...measurements].sort((a, b) => a.age - b.age);
+                
+                // Prepare data for analysis
+                const analysisData = {
+                    child: {
+                        name: child.name,
+                        age: child.age,
+                        gender: child.gender === 'L' ? 'Laki-laki' : 'Perempuan',
+                        immunization: child.immunization || 'Tidak ada data',
+                        lastUpdate: child.updatedAt
+                    },
+                    measurements: sortedMeasurements.map(m => ({
+                        age: m.age,
+                        weight: m.weight,
+                        height: m.height,
+                        sleep: m.sleep || 'Tidak ada data',
+                        meals: m.meals || 'Tidak ada data',
+                        date: m.date
+                    })),
+                    growthStatus: calculateGrowthStatus(child),
+                    charts: {
+                        weightChart: getChartData('weight-chart'),
+                        heightChart: getChartData('height-chart')
+                    }
+                };
+                
+                // Call Gemini AI API with the prepared data
+                const analysisResult = await callGeminiAPI(analysisData);
+                
+                // Display analysis result
+                displayAnalysisResult(analysisResult, child);
+                
+            } catch (error) {
+                console.error('Error in analysis:', error);
+                showNotification('Error', 'Gagal melakukan analisis', 'error');
+            } finally {
+                // Reset button
+                analyzeBtn.innerHTML = '<i class="fas fa-magic"></i> Analisis Sekarang';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function getChartData(chartId) {
+            const chartCanvas = document.getElementById(chartId);
+            if (!chartCanvas) return null;
+            
+            const chart = Chart.getChart(chartId);
+            if (!chart) return null;
+            
+            // Get the chart data in a format that can be described in text
+            const data = {
+                labels: chart.data.labels,
+                datasets: chart.data.datasets.map(dataset => ({
+                    label: dataset.label,
+                    data: dataset.data,
+                    color: dataset.borderColor
+                }))
+            };
+            
+            return data;
+        }
+
+        async function callGeminiAPI(analysisData) {
+            try {
+                // Prepare a detailed prompt with all the data
+                const prompt = createAnalysisPrompt(analysisData);
+                
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }]
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Extract the generated text from the response
+                let generatedText = '';
+                if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
+                    generatedText = data.candidates[0].content.parts[0].text;
+                }
+                
+                return {
+                    status: "success",
+                    analysis: generatedText || "Tidak dapat menghasilkan analisis. Silakan coba lagi."
+                };
+            } catch (error) {
+                console.error('Error calling Gemini API:', error);
+                return {
+                    status: "error",
+                    analysis: "Gagal mendapatkan analisis. Silakan coba lagi nanti."
+                };
+            }
+        }
+
+        function createAnalysisPrompt(analysisData) {
+            const { child, measurements, growthStatus, charts } = analysisData;
+            
+            // Create measurement data string
+            let measurementData = '';
+            measurements.forEach(m => {
+                measurementData += `- Usia ${m.age} bulan: Berat ${m.weight} kg, Tinggi ${m.height} cm, Tidur ${m.sleep} jam/hari, Makan ${m.meals} kali/hari\n`;
+            });
+            
+            // Create chart descriptions
+            let chartDescriptions = '';
+            
+            if (charts.weightChart) {
+                chartDescriptions += `Grafik Berat Badan:\n`;
+                chartDescriptions += `- Standar WHO: ${charts.weightChart.datasets[0].data.join(', ')}\n`;
+                chartDescriptions += `- ${child.name}: ${charts.weightChart.datasets[1].data.join(', ')}\n\n`;
+            }
+            
+            if (charts.heightChart) {
+                chartDescriptions += `Grafik Tinggi Badan:\n`;
+                chartDescriptions += `- Standar WHO: ${charts.heightChart.datasets[0].data.join(', ')}\n`;
+                chartDescriptions += `- ${child.name}: ${charts.heightChart.datasets[1].data.join(', ')}\n\n`;
+            }
+            
+            return `Anda adalah seorang ahli gizi anak. Analisis pertumbuhan anak berikut secara mendalam dan berikan rekomendasi yang spesifik:
+            
+            **Profil Anak:**
+            - Nama: ${child.name}
+            - Usia: ${child.age} bulan
+            - Jenis Kelamin: ${child.gender}
+            - Status Imunisasi: ${child.immunization}
+            - Status Gizi: ${growthStatus.text}
+            - Risiko Stunting: ${growthStatus.riskPercentage}%
+            
+            **Data Pengukuran:**
+            ${measurementData || 'Tidak ada data pengukuran'}
+            
+            **Analisis Grafik:**
+            ${chartDescriptions || 'Tidak ada data grafik'}
+            
+            **Instruksi Analisis:**
+            1. Berikan analisis komprehensif tentang pertumbuhan anak berdasarkan data yang tersedia
+            2. Bandingkan dengan standar WHO untuk usia dan jenis kelamin yang sesuai
+            3. Analisis tren pertumbuhan dari waktu ke waktu (naik, turun, stabil)
+            4. Identifikasi pola tidur dan makan yang mungkin mempengaruhi pertumbuhan
+            5. Berikan penilaian risiko stunting berdasarkan semua faktor yang tersedia
+            
+            **Format Output:**
+            1. **Ringkasan Status Pertumbuhan** (1-2 paragraf)
+            2. **Analisis Tren** (perkembangan dari waktu ke waktu)
+            3. **Faktor Risiko** (identifikasi faktor yang mempengaruhi pertumbuhan dengan bahasa tidak menakutkan)
+            4. **Rekomendasi Spesifik** (untuk pola makan, tidur, dan aktivitas)
+            5. **Saran untuk Orang Tua** (langkah konkret yang bisa dilakukan)
+            
+            Gunakan bahasa Indonesia yang mudah dimengerti oleh orang tua, dengan penjelasan yang jelas dan saran yang praktis.`;
+        }
+
+        function displayAnalysisResult(result, child) {
+            let analysisHTML;
+            
+            if (result.status !== "success") {
+                analysisHTML = `
+                    <div class="analysis-result">
+                        <h4>Gagal Mendapatkan Analisis</h4>
+                        <p>${result.analysis}</p>
+                        <button id="retry-analysis-btn" class="btn" style="margin-top: 15px;">
+                            <i class="fas fa-sync-alt"></i> Coba Lagi
+                        </button>
+                    </div>
+                `;
+                
+                aiAnalysisContent.innerHTML = analysisHTML;
+                
+                document.getElementById('retry-analysis-btn').addEventListener('click', analyzeChildGrowth);
+                return;
+            }
+            
+            // Format the AI response with better styling
+            const formattedAnalysis = result.analysis
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold text
+                .replace(/\n/g, '<br>') // Line breaks
+                .replace(/\d+\.\s/g, '<br><strong>$&</strong>'); // Numbered lists
+            
+            analysisHTML = `
+                <div class="analysis-result">
+                    <h4>Hasil Analisis Deep Learning untuk ${child.name}</h4>
+                    <div style="white-space: pre-line; line-height: 1.6;">${formattedAnalysis}</div>
+                    
+                    <div class="ai-recommendations">
+                        <h4><i class="fas fa-lightbulb"></i> Langkah Selanjutnya</h4>
+                        <ul>
+                            <li>Update data pengukuran secara berkala (setiap bulan)</li>
+                            <li>Konsultasikan dengan dokter anak jika ada kekhawatiran</li>
+                            <li>Catat perkembangan dan perubahan pola makan/tidur</li>
+                            <li>Ikuti rekomendasi nutrisi yang diberikan</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 20px; font-size: 0.8rem; color: #666;">
+                        <p><i>Analisis ini menggunakan Deep Learning. Untuk diagnosis medis, konsultasikan dengan dokter anak.</i></p>
+                    </div>
+                </div>
+            `;
+            
+            aiAnalysisContent.innerHTML = analysisHTML;
+        }
+
+        function exportToPdf() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const activeChildId = localStorage.getItem('activeChildId');
+            if (!activeChildId) return;
+            
+            // Get child data
+            const childTransaction = db.transaction([CHILD_STORE], 'readonly');
+            const childStore = childTransaction.objectStore(CHILD_STORE);
+            const childRequest = childStore.get(Number(activeChildId));
+            
+            childRequest.onsuccess = function(event) {
+                const child = event.target.result;
+                if (!child) return;
+                
+                // Get measurements
+                const measurementTransaction = db.transaction([MEASUREMENT_STORE], 'readonly');
+                const measurementStore = measurementTransaction.objectStore(MEASUREMENT_STORE);
+                const measurementIndex = measurementStore.index('childId');
+                const measurementRequest = measurementIndex.getAll(Number(activeChildId));
+                
+                measurementRequest.onsuccess = function(event) {
+                    const measurements = event.target.result;
+                    
+                    // Sort by date
+                    const sortedMeasurements = [...measurements].sort((a, b) => new Date(a.date) - new Date(b.date));
+                    
+                    // Prepare data for PDF
+                    const title = `Laporan Pertumbuhan: ${child.name}`;
+                    const subtitle = `Usia: ${child.age} bulan | Jenis Kelamin: ${child.gender === 'L' ? 'Laki-laki' : 'Perempuan'}`;
+                    const generatedOn = `Dibuat pada: ${new Date().toLocaleDateString()}`;
+                    
+                    // Add title
+                    doc.setFontSize(16);
+                    doc.setTextColor(67, 97, 238);
+                    doc.text(title, 105, 20, { align: 'center' });
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(128, 128, 128);
+                    doc.text(subtitle, 105, 26, { align: 'center' });
+                    doc.text(generatedOn, 105, 32, { align: 'center' });
+                    
+                    // Add nutrition status
+                    doc.setFontSize(12);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text('Status Gizi', 14, 42);
+                    
+                    const growthStatus = calculateGrowthStatus(child);
+                    
+                    doc.setFontSize(10);
+                    if (growthStatus.status === 'normal') {
+                        doc.text('Anak memiliki status gizi yang baik, pertahankan pola makan sehat.', 14, 50);
+                    } else if (growthStatus.status === 'warning') {
+                        doc.setTextColor(248, 150, 30);
+                        doc.text('Anak memerlukan perhatian khusus terkait status gizinya.', 14, 50);
+                        doc.text('Tingkatkan asupan gizi dan pantau pertumbuhan secara berkala.', 14, 58);
+                    } else {
+                        doc.setTextColor(249, 65, 68);
+                        doc.text('Anak berisiko mengalami masalah gizi, segera konsultasikan dengan dokter.', 14, 50);
+                    }
+                    
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(`Risiko Stunting: ${growthStatus.riskPercentage}%`, 14, 68);
+                    
+                    // Add growth charts (simplified for demo)
+                    doc.setFontSize(12);
+                    doc.text('Grafik Pertumbuhan', 14, 80);
+                    
+                    // Create simple growth charts
+                    if (sortedMeasurements.length >= 2) {
+                        // Prepare data for charts
+                        const ages = sortedMeasurements.map(m => m.age);
+                        const weights = sortedMeasurements.map(m => m.weight);
+                        
+                        // Simple weight chart
+                        doc.setDrawColor(67, 97, 238);
+                        doc.setFillColor(67, 97, 238, 10);
+                        
+                        const weightChartHeight = 50;
+                        const weightChartWidth = 160;
+                        const weightChartX = 20;
+                        const weightChartY = 90;
+                        
+                        // Chart area
+                        doc.rect(weightChartX, weightChartY, weightChartWidth, weightChartHeight, 'S');
+                        
+                        // Y-axis labels
+                        const minWeight = Math.min(...weights);
+                        const maxWeight = Math.max(...weights);
+                        const weightRange = maxWeight - minWeight;
+                        
+                        doc.setFontSize(8);
+                        doc.text(`${minWeight.toFixed(1)} kg`, weightChartX - 5, weightChartY + weightChartHeight, { align: 'right' });
+                        doc.text(`${maxWeight.toFixed(1)} kg`, weightChartX - 5, weightChartY, { align: 'right' });
+                        
+                        // X-axis labels
+                        const minAge = Math.min(...ages);
+                        const maxAge = Math.max(...ages);
+                        
+                        doc.text(`${minAge} bln`, weightChartX, weightChartY + weightChartHeight + 5);
+                        doc.text(`${maxAge} bln`, weightChartX + weightChartWidth - 5, weightChartY + weightChartHeight + 5);
+                        
+                        // Plot points
+                        for (let i = 0; i < ages.length; i++) {
+                            const x = weightChartX + ((ages[i] - minAge) / (maxAge - minAge)) * weightChartWidth;
+                            const y = weightChartY + weightChartHeight - ((weights[i] - minWeight) / weightRange) * weightChartHeight;
+                            
+                            doc.circle(x, y, 1.5, 'FD');
+                            
+                            // Connect points
+                            if (i > 0) {
+                                const prevX = weightChartX + ((ages[i-1] - minAge) / (maxAge - minAge)) * weightChartWidth;
+                                const prevY = weightChartY + weightChartHeight - ((weights[i-1] - minWeight) / weightRange) * weightChartHeight;
+                                doc.line(prevX, prevY, x, y);
+                            }
+                        }
+                        
+                        // Chart title
+                        doc.setFontSize(9);
+                        doc.text('Berat Badan (kg)', weightChartX + weightChartWidth/2, weightChartY + weightChartHeight + 10, { align: 'center' });
+                    } else {
+                        doc.setFontSize(10);
+                        doc.setTextColor(128, 128, 128);
+                        doc.text('Data pengukuran tidak cukup untuk menampilkan grafik', 105, 110, { align: 'center' });
+                    }
+                    
+                    // Add measurement table
+                    doc.setFontSize(12);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text('Data Pengukuran', 14, 140);
+                    
+                    // Prepare table data
+                    const tableData = sortedMeasurements.map(m => {
+                        const date = new Date(m.date);
+                        return [
+                            date.toLocaleDateString(),
+                            m.age,
+                            m.weight.toFixed(1),
+                            m.height,
+                            m.meals || '-',
+                            m.sleep || '-'
+                        ];
+                    });
+                    
+                    // Add table
+                    doc.autoTable({
+                        startY: 145,
+                        head: [['Tanggal', 'Usia (bln)', 'Berat (kg)', 'Tinggi (cm)', 'Makan/hari', 'Tidur/jam']],
+                        body: tableData,
+                        theme: 'grid',
+                        headStyles: {
+                            fillColor: [67, 97, 238],
+                            textColor: [255, 255, 255],
+                            fontSize: 9
+                        },
+                        bodyStyles: {
+                            fontSize: 8
+                        },
+                        alternateRowStyles: {
+                            fillColor: [240, 240, 240]
+                        },
+                        margin: { top: 10 }
+                    });
+                    
+                    // Add footer
+                    doc.setFontSize(9);
+                    doc.setTextColor(128, 128, 128);
+                    doc.text('Growth Tracker - Sistem Pencegahan Stunting', 105, doc.internal.pageSize.height - 10, { align: 'center' });
+                    
+                    // Save the PDF
+                    doc.save(`Laporan Pertumbuhan ${child.name}.pdf`);
+                };
+            };
+        }
+
+        function showNotification(title, message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            notification.innerHTML = `
+                <div class="notification-icon">
+                    <i class="fas fa-${icon}"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <div class="notification-close">
+                    <i class="fas fa-times"></i>
+                </div>
+                <div class="notification-timer"></div>
+            `;
+            
+            notificationsContainer.appendChild(notification);
+            
+            // Close button
+            notification.querySelector('.notification-close').addEventListener('click', function() {
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            });
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 5000);
+        }
+
+        function checkForNotifications() {
+            // In a real app, you would check for actual notifications
+            // For this demo, we'll simulate some notifications
+            
+            // Check if it's the first of the month
+            const today = new Date();
+            if (today.getDate() === 1) {
+                showNotification('Pengingat Bulanan', 'Jangan lupa untuk mengupdate data pertumbuhan anak Anda bulan ini!', 'info');
+            }
+            
+            // Check if any child hasn't been updated in over a month
+            const transaction = db.transaction([CHILD_STORE], 'readonly');
+            const store = transaction.objectStore(CHILD_STORE);
+            const request = store.getAll();
+            
+            request.onsuccess = function(event) {
+                const children = event.target.result;
+                const oneMonthAgo = new Date();
+                oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+                
+                children.forEach(child => {
+                    const lastUpdated = new Date(child.updatedAt);
+                    if (lastUpdated < oneMonthAgo) {
+                        showNotification('Pengingat Update Data', `Data ${child.name} belum diupdate lebih dari 1 bulan`, 'warning');
+                    }
+                });
+            };
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if IndexedDB is supported
+            if (!window.indexedDB) {
+                showNotification('Browser Tidak Support', 'Browser Anda tidak mendukung fitur yang diperlukan. Silakan gunakan browser modern.', 'error');
+                return;
+            }
+            
+            // Set default date for measurement form
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('measurement-date').value = formattedDate;
+        });
+    </script>
+</body>
+</html>
